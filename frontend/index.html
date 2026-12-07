@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f8f5" />
+  <title>RetinaGrade — CBAM DR Grading</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/styles.css" />
+  <link rel="stylesheet" href="/styles/typography.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/grid.css" />
+  <link rel="stylesheet" href="/styles/preview.css" />
+  <link rel="stylesheet" href="/styles/visibility.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+    </header>
+
+    <main id="top">
+      <section class="intro-block">
+        <div class="eyebrow">DIABETIC RETINOPATHY GRADING</div>
+        <!-- <h1>See the image.<br /><em>Understand the grade.</em></h1> -->
+        <p>Upload one retinal image to see its DR grade, Grad-CAM explanation, and an experimental lesion-mask preview.</p>
+        <!-- <div class="hero-retina" aria-hidden="true"><span></span></div> -->
+      </section>
+
+      <section class="workspace-grid" aria-label="Image grading workspace">
+       <section class="upload-card" aria-labelledby="upload-title">
+                <div class="card-heading"><div><div class="section-kicker">NEW ANALYSIS</div><h2 id="upload-title">Upload a fundus image</h2></div><span class="format-label">PNG or JPG</span></div>
+        <div id="dropzone" class="dropzone">
+          <input id="image-input" type="file" accept="image/png,image/jpeg" hidden />
+          <div id="upload-empty" class="upload-empty">
+            <div class="upload-symbol"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 18V5m0 0L9 10m5-5 5 5M6 17v5h16v-5"/></svg></div>
+            <b>Drag and drop your image here</b>
+            <span>or <button id="browse-button" type="button">choose a file</button></span>
+            <!-- <small>Your image is sent only to the configured model API.</small> -->
+          </div>
+          <div id="upload-preview" class="upload-preview" hidden>
+            <img id="preview-image" alt="Selected retinal fundus image" />
+            <div class="preview-details"><b id="preview-name"></b><span id="preview-size"></span><button id="remove-image" type="button">Remove image</button></div>
+          </div>
+        </div>
+
+      <div class="upload-actions"><span class="privacy-label"></span>
+        <button id="analyze-button" class="analyze-button" type="button" disabled>Analyze image <span>→
+        </span>
+        </button>
+      </div>
+
+
+        <div id="analysis-notice" class="analysis-notice" role="status" aria-live="polite" hidden></div>
+       </section>
+       <section class="pipeline" aria-label="Model workflow">
+        <div class="pipeline-heading"><div class="section-kicker">MODEL WORKFLOW</div><h2>From image to insight</h2><p>Parallel CBAM guides the five-grade prediction.</p></div>
+        <div class="pipeline-step"><span>01</span><div><b>Image preprocessing</b><small>Crop · CLAHE · normalize</small></div></div>
+        <span class="pipeline-arrow" aria-hidden="true">↓</span>
+        <div class="pipeline-step"><span>02</span><div><b>EfficientNet-B3 + CBAM</b><small>Channel &amp; spatial attention</small></div></div>
+        <span class="pipeline-arrow" aria-hidden="true">↓</span>
+        <div class="pipeline-step"><span>03</span><div><b>Grade + Grad-CAM</b><small>Prediction &amp; visual explanation</small></div></div>
+        <span class="pipeline-arrow" aria-hidden="true">↓</span>
+        <div class="pipeline-step"><span>04</span><div><b>Lesion-mask preview</b><small>Separate model · MA · HE · EX · SE</small></div></div>
+       </section>
+      </section>
+
+      <section id="prediction-results" class="results-card" aria-live="polite" hidden>
+        <div class="result-header"><div><div class="section-kicker">ANALYSIS RESULT</div><h2 id="result-grade"></h2><p id="result-confidence" class="result-confidence"></p></div><span class="result-mark">✓</span></div>
+        <div class="result-grid">
+          <div class="probability-section"><h3>Grade probabilities</h3><div id="probability-list" class="probability-list"></div></div>
+          <div class="explanation-copy"><span class="explanation-icon">✳</span><div><b>AI explainability</b><p>Grad-CAM highlights image regions that contributed most to the predicted grade. It supports model interpretation and is not a lesion-level diagnosis.</p></div></div>
+        </div>
+        <!-- <div class="image-comparison">
+          <figure><figcaption><span>01</span> Original image</figcaption><img id="original-result-image" alt="Original uploaded retinal fundus" /></figure>
+          <figure><figcaption><span>02</span> Grad-CAM graded image</figcaption><img id="heatmap-image" alt="Grad-CAM heatmap overlay showing regions influencing the prediction" hidden /><div id="heatmap-empty" class="heatmap-empty">Heatmap was not included in the API response.</div></figure>
+        </div> -->
+
+        <div class="image-comparison">
+
+          <figure>
+          <figcaption>
+          <span>01</span> Original image
+          </figcaption>
+          <img
+          id="original-result-image"
+          alt="Original uploaded retinal fundus"
+          />
+          </figure>
+
+          <figure>
+          <figcaption>
+          <span>02</span> Preprocessed image
+          </figcaption>
+          <img
+          id="preprocessed-result-image"
+          alt="Preprocessed retinal fundus after crop and CLAHE"
+          hidden
+          />
+          </figure>
+
+          <figure>
+          <figcaption>
+          <span>03</span> Grad-CAM Heatmap
+          </figcaption>
+          <img
+          id="heatmap-image"
+          alt="Grad-CAM heatmap overlay showing regions influencing the prediction"
+          hidden
+          />
+          <div id="heatmap-empty" class="heatmap-empty">
+          Grad-CAM was not included in the API response.
+          </div>
+          </figure>
+
+          <figure>
+          <figcaption>
+          <span>04</span> Gradcam Overlay image
+          </figcaption>
+          <img
+          id="overlay-result-image"
+          alt="Preprocessed retinal fundus after crop and CLAHE"
+          hidden
+          />
+          </figure>
+
+      </div>
+
+
+        <section class="segmentation-result" aria-labelledby="segmentation-title">
+          <div class="info">
+            <h3 id="segmentation-title">Predicted localization of lesion masks</h3>
+            <p class="segmentation-description">This heatmap weights grade-related Grad-CAM by the segmentation model's lesion confidence, so warmer areas appear where both models find evidence. Segmentation misses or false positives can affect the highlighted areas.</p>
+          </div>
+          <div id="segmentation-empty" class="heatmap-empty">Segmentation preview is unavailable until its checkpoint is added to the backend.</div>
+
+          <div id="segmentation-visuals" class="segmentation-visuals" hidden>
+            <figure class="segmentation-figure">
+              <figcaption><span>05</span>Predicted lesion classes</figcaption>
+              <img id="segmentation-overlay-image" alt="Color overlay of predicted MA, HE, EX, and SE lesion masks" hidden />
+              <div id="segmentation-overlay-empty" class="heatmap-empty" hidden>Lesion-class overlay is unavailable.</div>
+            </figure>
+
+            <figure class="segmentation-figure">
+              <figcaption><span>06</span>Segmentation + weighted Grad-CAM overlay</figcaption>
+              <img id="segmentation-guided-gradcam-image" alt="Segmentation + weighted Grad-CAM overlaid on the fundus image" hidden />
+              <div id="segmentation-guided-gradcam-empty" class="heatmap-empty" hidden>Segmentation-guided Grad-CAM is unavailable.</div>
+            </figure>
+          </div>
+
+          <div class="segmentation-legend-wrap">
+            <h4>Lesion classification</h4>
+            <ul class="segmentation-legend" aria-label="Lesion mask colors">
+              <li><span class="legend-swatch lesion-ma"></span>MA · Microaneurysms</li>
+              <li><span class="legend-swatch lesion-he"></span>HE · Hemorrhages</li>
+              <li><span class="legend-swatch lesion-ex"></span>EX · Hard exudates</li>
+              <li><span class="legend-swatch lesion-se"></span>SE · Soft exudates</li>
+            </ul>
+          </div>
+        </section>
+
+        <div class="report-actions">
+          <button id="download-report-button" class="report-button" type="button" disabled>Download PDF report</button>
+          <span id="report-status" class="report-status" role="status" aria-live="polite" hidden></span>
+        </div>
+
+        <p class="result-disclaimer">For research and education only · Not a medical diagnosis</p>
+      </section>
+      
+    </main>
+
+    <footer></footer>
+  </div>
+  <script src="/backend/app.js"></script>
+</body>

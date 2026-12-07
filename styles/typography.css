@@ -1,0 +1,191 @@
+.intro-block {
+    padding-top: 39px;
+    padding-bottom: 22px;
+}
+
+.intro-block h1 {
+    font-size: clamp(36px, 4vw, 38px);
+    font-weight: 500;
+    letter-spacing: -1.45px;
+    line-height: 1.16;
+    margin: 13px 0 10px;
+}
+
+.intro-block p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #68766d;
+}
+
+.upload-card {
+    width: min(100%, 700px);
+    padding: 22px 24px;
+}
+
+.card-heading h2 {
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.section-kicker {
+    font-size: 10px;
+}
+
+.format-label {
+    font-size: 10px;
+    color: #66776b;
+    border-color: #dce5dc;
+}
+
+.dropzone {
+    border-color: #c7d7c9;
+    background: #f9fcf9;
+}
+
+.upload-symbol {
+    width: 45px;
+    height: 45px;
+    margin-bottom: 10px;
+}
+
+.upload-symbol svg {
+    width: 25px;
+}
+
+.upload-empty > b {
+    font-size: 14px;
+    color: #34483a;
+}
+
+.upload-empty > span {
+    font-size: 12px;
+    color: #727f75;
+}
+
+.upload-empty button {
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.upload-empty small {
+    font-size: 9px;
+    color: #7b897e;
+}
+
+.upload-actions {
+    margin-top: 15px;
+}
+
+.privacy-label {
+    font-size: 9px;
+    color: #69776d;
+}
+
+.analyze-button {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.analyze-button:disabled {
+    background: #dce8dd;
+    color: #45694d;
+    border: 1px solid #cadbcc;
+}
+
+.results-card {
+    padding: 23px 24px;
+}
+
+.result-header h2 {
+    font-size: 20px;
+}
+
+.result-confidence {
+    font-size: 16px;
+}
+
+.probability-section h3,
+.explanation-copy b {
+    font-size: 14px;
+}
+
+.probability-label,
+.probability-value {
+    font-size: 12px;
+}
+
+.explanation-copy p {
+    font-size: 14px;
+    color: #68766d;
+}
+
+.image-comparison figcaption {
+    font-size: 14px;
+}
+
+.result-disclaimer {
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    .intro-block {
+        padding-top: 32px;
+        padding-bottom: 19px;
+    }
+
+    .intro-block h1 {
+        font-size: 34px;
+    }
+
+    .intro-block p {
+        font-size: 12px;
+    }
+
+    .upload-card {
+        padding: 18px;
+    }
+
+    .dropzone {
+        height: 174px;
+    }
+}
+
+@media (max-width: 450px) {
+    .intro-block h1 {
+        font-size: 31px;
+        letter-spacing: -1.1px;
+    }
+
+    .intro-block p {
+        font-size: 11px;
+    }
+
+    .card-heading h2 {
+        font-size: 17px;
+    }
+
+    .upload-empty > b {
+        font-size: 12px;
+    }
+
+    .upload-empty > span,
+    .upload-empty button {
+        font-size: 10px;
+    }
+
+    .upload-empty small {
+        font-size: 8px;
+    }
+
+    .upload-card {
+        padding: 15px;
+    }
+
+    .analyze-button {
+        font-size: 10px;
+        padding: 0 12px;
+    }
+}

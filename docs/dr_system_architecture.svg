@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1240" viewBox="0 0 1600 1240" role="img" aria-labelledby="title description">
+  <title id="title">Diabetic retinopathy grading and lesion localization architecture</title>
+  <desc id="description">A grading model predicts a DR grade and Grad-CAM. A separately trained U-Net with a ResNet34 encoder predicts lesion masks. Grad-CAM and lesion support are multiplied to create a segmentation-weighted overlay, while grade prediction remains independent.</desc>
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7faff"/>
+      <stop offset="1" stop-color="#edf4f8"/>
+    </linearGradient>
+    <linearGradient id="blueCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9f3ff"/>
+      <stop offset="1" stop-color="#d8eaff"/>
+    </linearGradient>
+    <linearGradient id="tealCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4f8f5"/>
+      <stop offset="1" stop-color="#d4f0eb"/>
+    </linearGradient>
+    <radialGradient id="retina" cx="44%" cy="42%" r="65%">
+      <stop offset="0" stop-color="#f7be59"/>
+      <stop offset="0.7" stop-color="#bf6d2a"/>
+      <stop offset="1" stop-color="#733b24"/>
+    </radialGradient>
+    <radialGradient id="camSpot">
+      <stop offset="0" stop-color="#f21b0c"/>
+      <stop offset="0.36" stop-color="#ffb000"/>
+      <stop offset="0.68" stop-color="#38d5df"/>
+      <stop offset="1" stop-color="#3f39bf" stop-opacity="0.12"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#24466a" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#235a9f"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#168777"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#7655b8"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #18314d; }
+      .title { font-size: 34px; font-weight: 750; letter-spacing: -0.4px; }
+      .subtitle { font-size: 16px; fill: #5d7185; }
+      .panel-title { font-size: 18px; font-weight: 750; letter-spacing: .7px; }
+      .node-title { font-size: 19px; font-weight: 700; }
+      .node-sub { font-size: 14px; fill: #49647c; }
+      .small { font-size: 13px; fill: #5d7185; }
+      .pill { font-size: 13px; font-weight: 700; }
+      .white { fill: #fff; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1240" fill="url(#page)"/>
+  <text x="800" y="52" text-anchor="middle" class="title">DR Grading and Lesion Localization</text>
+  <text x="800" y="82" text-anchor="middle" class="subtitle">Two separately trained models: classification predicts severity; segmentation guides where the explanation is shown.</text>
+
+  <!-- Shared fundus input and split into independent model branches -->
+  <g filter="url(#shadow)">
+    <rect x="650" y="112" width="300" height="86" rx="20" fill="#ffffff" stroke="#a8c5e6" stroke-width="2"/>
+    <circle cx="700" cy="155" r="28" fill="url(#retina)" stroke="#87502e" stroke-width="1.5"/>
+    <circle cx="707" cy="155" r="5" fill="#f9e28b" opacity=".9"/>
+    <path d="M707 155 C696 147 692 140 690 132 M706 156 C694 159 688 166 683 173 M709 155 C717 147 720 141 724 135 M708 157 C717 165 722 169 727 177" fill="none" stroke="#9f3e2d" stroke-width="1.7" opacity=".85"/>
+    <text x="824" y="151" text-anchor="middle" class="node-title">Fundus image</text>
+    <text x="824" y="174" text-anchor="middle" class="node-sub">shared input</text>
+  </g>
+  <path d="M800 198 V224 H410 V266" fill="none" stroke="#235a9f" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <path d="M800 224 H1190 V266" fill="none" stroke="#168777" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+  <!-- Branch panels -->
+  <rect x="48" y="270" width="724" height="548" rx="24" fill="#f8fbff" stroke="#9dbce0" stroke-width="2"/>
+  <rect x="828" y="270" width="724" height="548" rx="24" fill="#f7fcfb" stroke="#9ccfc6" stroke-width="2"/>
+  <path d="M72 270 H748 Q772 270 772 294 V316 H48 V294 Q48 270 72 270Z" fill="#dcecff"/>
+  <path d="M852 270 H1528 Q1552 270 1552 294 V316 H828 V294 Q828 270 852 270Z" fill="#d9f1ec"/>
+  <text x="410" y="301" text-anchor="middle" class="panel-title" fill="#235a9f">A · DR GRADE CLASSIFICATION</text>
+  <text x="1190" y="301" text-anchor="middle" class="panel-title" fill="#168777">B · LESION SEGMENTATION · SEPARATELY TRAINED</text>
+
+  <!-- Classifier flow arrows -->
+  <path d="M410 391 V416" fill="none" stroke="#235a9f" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+  <path d="M410 486 V510" fill="none" stroke="#235a9f" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+  <path d="M410 588 V613" fill="none" stroke="#235a9f" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+  <path d="M410 682 V705" fill="none" stroke="#235a9f" stroke-width="2.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- Segmentation flow arrows -->
+  <path d="M1190 391 V416" fill="none" stroke="#168777" stroke-width="2.8" marker-end="url(#arrowTeal)"/>
+  <path d="M1190 520 V548" fill="none" stroke="#168777" stroke-width="2.8" marker-end="url(#arrowTeal)"/>
+
+  <!-- Classifier nodes -->
+  <g filter="url(#shadow)">
+    <rect x="190" y="326" width="440" height="65" rx="14" fill="url(#blueCard)" stroke="#4f83c1" stroke-width="2"/>
+    <text x="410" y="353" text-anchor="middle" class="node-title">Preprocessing</text>
+    <text x="410" y="375" text-anchor="middle" class="node-sub">crop black border · CLAHE · resize and normalize</text>
+
+    <rect x="190" y="416" width="440" height="70" rx="14" fill="url(#blueCard)" stroke="#4f83c1" stroke-width="2"/>
+    <text x="410" y="447" text-anchor="middle" class="node-title">EfficientNet-B3 backbone</text>
+    <text x="410" y="470" text-anchor="middle" class="node-sub">extracts image features</text>
+
+    <rect x="190" y="510" width="440" height="78" rx="14" fill="url(#blueCard)" stroke="#4f83c1" stroke-width="2"/>
+    <text x="410" y="541" text-anchor="middle" class="node-title">Parallel CBAM attention</text>
+    <text x="410" y="566" text-anchor="middle" class="node-sub">channel attention + spatial attention → refined features</text>
+
+    <rect x="190" y="613" width="440" height="69" rx="14" fill="url(#blueCard)" stroke="#4f83c1" stroke-width="2"/>
+    <text x="410" y="643" text-anchor="middle" class="node-title">Global pooling + fully connected layer</text>
+    <text x="410" y="666" text-anchor="middle" class="node-sub">five-class grade prediction</text>
+
+    <rect x="190" y="705" width="440" height="74" rx="14" fill="#d7eaff" stroke="#235a9f" stroke-width="2.5"/>
+    <text x="410" y="736" text-anchor="middle" class="node-title">DR grade output · 0 to 4</text>
+    <text x="410" y="760" text-anchor="middle" class="node-sub">No DR · Mild · Moderate · Severe · Proliferative</text>
+  </g>
+
+  <!-- Segmenter nodes -->
+  <g filter="url(#shadow)">
+    <rect x="970" y="326" width="440" height="65" rx="14" fill="url(#tealCard)" stroke="#43a99a" stroke-width="2"/>
+    <text x="1190" y="353" text-anchor="middle" class="node-title">Segmentation preprocessing</text>
+    <text x="1190" y="375" text-anchor="middle" class="node-sub">resize · ImageNet normalization</text>
+
+    <rect x="970" y="416" width="440" height="104" rx="14" fill="url(#tealCard)" stroke="#43a99a" stroke-width="2"/>
+    <text x="1190" y="453" text-anchor="middle" class="node-title">U-Net with ResNet34 encoder</text>
+    <text x="1190" y="479" text-anchor="middle" class="node-sub">encoder features + U-Net decoder</text>
+    <text x="1190" y="501" text-anchor="middle" class="node-sub">pixel-wise lesion probabilities</text>
+
+    <rect x="970" y="548" width="440" height="132" rx="14" fill="#e8f7f4" stroke="#43a99a" stroke-width="2"/>
+    <text x="1190" y="579" text-anchor="middle" class="node-title">Four lesion probability maps</text>
+    <rect x="1003" y="603" width="82" height="38" rx="19" fill="#ffe2e2"/>
+    <circle cx="1021" cy="622" r="7" fill="#f04444"/>
+    <text x="1043" y="627" class="pill" fill="#8f3030">MA</text>
+    <rect x="1098" y="603" width="82" height="38" rx="19" fill="#e1f7e5"/>
+    <circle cx="1116" cy="622" r="7" fill="#13c44d"/>
+    <text x="1138" y="627" class="pill" fill="#24643b">HE</text>
+    <rect x="1193" y="603" width="82" height="38" rx="19" fill="#e5e6ff"/>
+    <circle cx="1211" cy="622" r="7" fill="#3949e8"/>
+    <text x="1233" y="627" class="pill" fill="#343b93">EX</text>
+    <rect x="1288" y="603" width="82" height="38" rx="19" fill="#fff6ce"/>
+    <circle cx="1306" cy="622" r="7" fill="#f0ca00"/>
+    <text x="1328" y="627" class="pill" fill="#776100">SE</text>
+    <text x="1190" y="663" text-anchor="middle" class="small">masks are predicted separately for each lesion class</text>
+  </g>
+
+  <!-- Explanation and mask output paths -->
+  <path d="M410 779 V849" fill="none" stroke="#7655b8" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#arrowPurple)"/>
+  <path d="M1190 680 V849" fill="none" stroke="#168777" stroke-width="2.8" marker-end="url(#arrowTeal)"/>
+  <path d="M620 548 H712 V892 H678" fill="none" stroke="#7655b8" stroke-width="2.4" stroke-dasharray="7 6" marker-end="url(#arrowPurple)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="190" y="849" width="470" height="92" rx="16" fill="#f1eaff" stroke="#9478ca" stroke-width="2"/>
+    <text x="425" y="883" text-anchor="middle" class="node-title">Grad-CAM for predicted grade</text>
+    <text x="425" y="909" text-anchor="middle" class="node-sub">uses the grade score and classifier feature maps</text>
+
+    <rect x="940" y="849" width="470" height="92" rx="16" fill="#e5f7f3" stroke="#43a99a" stroke-width="2"/>
+    <text x="1175" y="883" text-anchor="middle" class="node-title">Lesion support</text>
+    <text x="1175" y="909" text-anchor="middle" class="node-sub">predicted MA · HE · EX · SE probability maps</text>
+
+    <rect x="1128" y="990" width="382" height="100" rx="16" fill="#ffffff" stroke="#43a99a" stroke-width="2"/>
+    <text x="1319" y="1028" text-anchor="middle" class="node-title">Predicted lesion-mask overlay</text>
+    <text x="1319" y="1055" text-anchor="middle" class="node-sub">colored MA / HE / EX / SE regions</text>
+
+    <rect x="609" y="980" width="382" height="112" rx="18" fill="#f0eaff" stroke="#7655b8" stroke-width="2.5"/>
+    <text x="800" y="1017" text-anchor="middle" class="panel-title" fill="#60449a">PIXEL-WISE FUSION</text>
+    <text x="800" y="1047" text-anchor="middle" class="node-title">Grad-CAM × lesion support</text>
+    <text x="800" y="1072" text-anchor="middle" class="small">segmentation confidence weights the heatmap</text>
+
+    <rect x="530" y="1120" width="540" height="88" rx="18" fill="#fff" stroke="#7655b8" stroke-width="2.5"/>
+    <circle cx="584" cy="1164" r="29" fill="url(#retina)" stroke="#805136" stroke-width="1.5"/>
+    <circle cx="590" cy="1164" r="18" fill="url(#camSpot)" opacity=".9"/>
+    <text x="830" y="1158" text-anchor="middle" class="node-title">Segmentation-weighted Grad-CAM overlay</text>
+    <text x="830" y="1184" text-anchor="middle" class="node-sub">combined localization displayed over the fundus image</text>
+  </g>
+
+  <!-- Fusion and output connectors -->
+  <path d="M660 895 H710 V980" fill="none" stroke="#7655b8" stroke-width="2.8" marker-end="url(#arrowPurple)"/>
+  <path d="M940 895 H890 V980" fill="none" stroke="#168777" stroke-width="2.8" marker-end="url(#arrowTeal)"/>
+  <path d="M1190 941 V965 H1319 V990" fill="none" stroke="#168777" stroke-width="2.8" marker-end="url(#arrowTeal)"/>
+  <path d="M800 1092 V1120" fill="none" stroke="#7655b8" stroke-width="3" marker-end="url(#arrowPurple)"/>
+
+  <rect x="307" y="962" width="236" height="28" rx="14" fill="#e3ecf8"/>
+  <text x="425" y="981" text-anchor="middle" class="small">Grade prediction remains independent</text>
+  <text x="800" y="1228" text-anchor="middle" class="small">The segmentation branch guides localization; it does not change the DR grade output.</text>
+</svg>
