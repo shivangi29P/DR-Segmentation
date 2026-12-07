@@ -2,7 +2,7 @@ services:
   - type: web
     name: retinagrade
     runtime: python
-    plan: 1c-2g
+    plan: free
     buildCommand: pip install --upgrade pip && pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -r requirements-render.txt
     startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
