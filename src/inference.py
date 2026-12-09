@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import os
+import shutil
+import tempfile
 from pathlib import Path
+from urllib.request import urlopen
 
 import cv2
 import numpy as np
@@ -24,6 +29,36 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT_PATH = PROJECT_ROOT / "model" / "best_model.pt"
 
 
+def _is_lfs_pointer(path: Path) -> bool:
+    try:
+        with path.open("rb") as checkpoint_file:
+            return checkpoint_file.read(128).startswith(
+                b"version https://git-lfs.github.com/spec/v1"
+            )
+    except OSError:
+        return False
+
+
+def _download_grading_checkpoint(url: str) -> Path:
+    cache_key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    checkpoint_path = Path(tempfile.gettempdir()) / f"dr_grader_{cache_key}.pt"
+    if not checkpoint_path.is_file() or _is_lfs_pointer(checkpoint_path):
+        temporary_path = checkpoint_path.with_suffix(".download")
+        try:
+            with urlopen(url, timeout=180) as response, temporary_path.open("wb") as output:
+                shutil.copyfileobj(response, output)
+            if _is_lfs_pointer(temporary_path):
+                raise ValueError("The URL returned a Git LFS pointer instead of the checkpoint.")
+            temporary_path.replace(checkpoint_path)
+        except Exception as error:
+            temporary_path.unlink(missing_ok=True)
+            raise FileNotFoundError(
+                "Could not download the grading checkpoint from "
+                "DR_GRADE_CHECKPOINT_URL. Set it to a direct, public download URL."
+            ) from error
+    return checkpoint_path
+
+
 
 # ============================================================
 # Load model
@@ -42,15 +77,26 @@ def load_model(checkpoint_path: str | Path | None = None):
     if checkpoint_path is None:
         checkpoint_path = CHECKPOINT_PATH
 
-    checkpoint_path = Path(checkpoint_path)
+    checkpoint_url = os.environ.get("DR_GRADE_CHECKPOINT_URL")
+    if checkpoint_url:
+        checkpoint_path = _download_grading_checkpoint(checkpoint_url)
+    else:
+        checkpoint_path = Path(checkpoint_path)
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
     )
 
-    if not checkpoint_path.exists():
+    if not checkpoint_path.is_file():
         raise FileNotFoundError(
             f"Checkpoint not found: {checkpoint_path}"
+        )
+    if _is_lfs_pointer(checkpoint_path):
+        raise FileNotFoundError(
+            f"The grading checkpoint at {checkpoint_path} is a Git LFS pointer, "
+            "not the model file. Railway GitHub deployments do not fetch Git LFS "
+            "objects; host the checkpoint at a direct download URL and set "
+            "DR_GRADE_CHECKPOINT_URL."
         )
 
     print(
@@ -60,7 +106,9 @@ def load_model(checkpoint_path: str | Path | None = None):
     checkpoint = torch.load(
         checkpoint_path,
         map_location="cpu",
-        weights_only=False
+        # Project-generated checkpoint includes config metadata as well as weights.
+        # Keep compatibility with PyTorch 2.6+, which defaults to weights_only=True.
+        weights_only=False,
     )
 
     # --------------------------------------------------------
