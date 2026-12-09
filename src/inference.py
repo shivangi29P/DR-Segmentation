@@ -60,6 +60,7 @@ def load_model(checkpoint_path: str | Path | None = None):
     checkpoint = torch.load(
         checkpoint_path,
         map_location="cpu",
+        weights_only=False
     )
 
     # --------------------------------------------------------
