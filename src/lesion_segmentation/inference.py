@@ -64,7 +64,7 @@ def load_segmenter(checkpoint_path=None, device=None):
                 "DR_SEGMENTATION_CHECKPOINT_URL to a direct download URL."
             )
 
-    checkpoint = torch.load(checkpoint_path, map_location=device)
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     checkpoint_lesions = tuple(checkpoint.get("lesions", LESIONS))
     if checkpoint_lesions != LESIONS:
         raise ValueError(
